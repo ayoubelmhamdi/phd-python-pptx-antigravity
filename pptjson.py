@@ -117,196 +117,153 @@ def get_img_width(image_path, image_position):
     return width, image_path
 
 
-# Define a base class for text elements
-class TextElement:
-    def __init__(self, shape):
-        self.shape = shape
-
-    def text(self, text):
-        self.shape.text = text
-        return self
-
-    def width(self, inches):
-        self.shape.width = inches
-        return self
-
-    def height(self, inches):
-        self.shape.height = inches
-        return self
-
-    def X(self, inches):
-        self.shape.top = inches
-        return self
-
-    def Y(self, inches):
-        self.shape.left = inches
-        return self
-
-    def color(self, rgb):
-        for paragraph in self.shape.text_frame.paragraphs:
-            for run in paragraph.runs:
-                font = run.font
-                font.color.rgb = rgb
-        return self
-
-    def upper(self):
-        self.shape.text = self.shape.text.upper()
-        return self
-
-    def bold(self):
-        for paragraph in self.shape.text_frame.paragraphs:
-            paragraph.font.bold = True
-        return self
-
-    def font_size(self, points):
-        for paragraph in self.shape.text_frame.paragraphs:
-            for run in paragraph.runs:
-                font = run.font
-                font.size = Pt(points)
-        return self
-
-    def font_name(self, name):
-        for paragraph in self.shape.text_frame.paragraphs:
-            for run in paragraph.runs:
-                font = run.font
-                font.name = name
-                font.language_id = LANG  # MSO_LANGUAGE_ID.ARABIC
-        return self
-
-    def align_H(self, alignment):
-        for paragraph in self.shape.text_frame.paragraphs:
-            paragraph.alignment = alignment
-            paragraph.level = LEVEL
-        return self
-
-    def align_V(self, anchor):
-        self.shape.text_frame.vertical_anchor = anchor
-        return self
-
-    def shrink(self, auto_size):
-        for paragraph in self.shape.text_frame.paragraphs:
-            paragraph.auto_size = auto_size
-        return self
+# Standalone functions for text element manipulation
+def set_text(shape, text):
+    shape.text = text
+    return shape
 
 
-# Define a subclass for title element
-class Subtitle(TextElement):
-    def __init__(self, shape):
-        super().__init__(shape)
+def set_width(shape, inches):
+    shape.width = inches
+    return shape
 
 
-class Title(TextElement):
-    def __init__(self, shape):
-        super().__init__(shape)
+def set_height(shape, inches):
+    shape.height = inches
+    return shape
 
 
-class TextBox(TextElement):
-    def __init__(self, shape):
-        super().__init__(shape)
+def set_X(shape, inches):
+    shape.top = inches
+    return shape
 
 
-class Paragraph(TextElement):
-    def __init__(self, shape):
-        super().__init__(shape)
+def set_Y(shape, inches):
+    shape.left = inches
+    return shape
 
-    def add_paragraph(self, text="", color=None, font_size=None, font_name=None):
-        paragraph = self.shape.text_frame.add_paragraph()
 
-        # paragraph.alignment = ALIGN_H_JUSTIFY
+def set_color(shape, rgb):
+    for paragraph in shape.text_frame.paragraphs:
+        for run in paragraph.runs:
+            font = run.font
+            font.color.rgb = rgb
+    return shape
+
+
+def set_upper(shape):
+    shape.text = shape.text.upper()
+    return shape
+
+
+def set_bold(shape):
+    for paragraph in shape.text_frame.paragraphs:
+        paragraph.font.bold = True
+    return shape
+
+
+def set_font_size(shape, points):
+    for paragraph in shape.text_frame.paragraphs:
+        for run in paragraph.runs:
+            font = run.font
+            font.size = Pt(points)
+    return shape
+
+
+def set_font_name(shape, name):
+    for paragraph in shape.text_frame.paragraphs:
+        for run in paragraph.runs:
+            font = run.font
+            font.name = name
+            font.language_id = LANG  # MSO_LANGUAGE_ID.ARABIC
+    return shape
+
+
+def set_align_H(shape, alignment):
+    for paragraph in shape.text_frame.paragraphs:
+        paragraph.alignment = alignment
         paragraph.level = LEVEL
-        paragraph.alignment = ALIGN
-
-        run = paragraph.add_run()
-        run.text = text
-        run.level = LEVEL
-
-        if color:
-            run.font.color.rgb = color
-        if font_size:
-            run.font.size = Pt(font_size)
-        if font_name:
-            run.font.name = font_name
-        return TextElement(paragraph)
+    return shape
 
 
-class Slide:
-    def __init__(self, presentation):
-        self.presentation = presentation
+def set_align_V(shape, anchor):
+    shape.text_frame.vertical_anchor = anchor
+    return shape
 
-        self.presentation.slide_width = Inches(16)
-        self.presentation.slide_height = Inches(9)
 
-        self.slide = presentation.slides.add_slide(presentation.slide_layouts[0])
+def set_shrink(shape, auto_size):
+    for paragraph in shape.text_frame.paragraphs:
+        paragraph.auto_size = auto_size
+    return shape
 
-        # Create attributes for each element as instances of their respective classes
-        self.title_shape = Title(self.slide.shapes.title)
-        self.subtitle_shape = Subtitle(self.slide.placeholders[1])
-        self.subtitle_shape_2 = Subtitle(self.slide.placeholders[5])
-        self.page_shape_3 = Subtitle(self.slide.placeholders[6])
-        self.paragraph_shape = Paragraph(self.slide.placeholders[2])
-        self.paragraph_shape_2 = Paragraph(self.slide.placeholders[3])
-        self.paragraph_shape_3 = Paragraph(self.slide.placeholders[4])
 
-        # Create an attribute for the shapes collection
-        self.shapes = self.slide.shapes
+def add_paragraph_to_shape(shape, text="", color=None, font_size=None, font_name=None):
+    paragraph = shape.text_frame.add_paragraph()
 
-    # Define methods to access the attributes of the elements
-    def add_title(self, text=None):  # Rename this method
-        if text is not None:
-            self.title_shape.text(text)
+    # paragraph.alignment = ALIGN_H_JUSTIFY
+    paragraph.level = LEVEL
+    paragraph.alignment = ALIGN
 
-        # Return the title_shape attribute to use its methods with dot notation
-        return self.title_shape
+    run = paragraph.add_run()
+    run.text = text
+    run.level = LEVEL
 
-    def add_subtitle(self, text=None):
-        if text is not None:
-            self.subtitle_shape.text(text)
-        return self.subtitle_shape
+    if color:
+        run.font.color.rgb = color
+    if font_size:
+        run.font.size = Pt(font_size)
+    if font_name:
+        run.font.name = font_name
+    return paragraph
 
-    def add_page(self, text=None):
-        if text is not None:
-            self.page_shape_3.text(text)
-        return self.page_shape_3
 
-    def add_paragraph(self, text: str = "", color=None, font_size=None, font_name=None):
-        return self.paragraph_shape.add_paragraph(text, color, font_size, font_name)
+def create_slide(pres):
+    """Create a new slide and return a dict with shape references."""
+    pres.slide_width = Inches(16)
+    pres.slide_height = Inches(9)
 
-    def set_paragraph(self, width=None, height=None, X=None, Y=None, rgb=None):
-        if width is not None:
-            self.paragraph_shape.width(width)
-        if height is not None:
-            self.paragraph_shape.height(height)
-        if X is not None:
-            self.paragraph_shape.X(Y)
-        if Y is not None:
-            self.paragraph_shape.Y(Y)
-        if rgb is not None:
-            self.paragraph_shape.color(rgb)
-        return self.paragraph_shape
+    slide = pres.slides.add_slide(pres.slide_layouts[0])
 
-    def add_image(self, image_path=None, image_position=None, left=None, top=None):
-        if image_path is None or image_path == "":
-            print(f"image_path={image_path}", file=sys.stderr)
-            return self
-        if not os.path.isfile(image_path):
-            print(f"File {image_path} does not found", file=sys.stderr)
-            return self
+    return {
+        "presentation": pres,
+        "slide": slide,
+        "title_shape": slide.shapes.title,
+        "subtitle_shape": slide.placeholders[1],
+        "subtitle_shape_2": slide.placeholders[5],
+        "page_shape_3": slide.placeholders[6],
+        "paragraph_shape": slide.placeholders[2],
+        "paragraph_shape_2": slide.placeholders[3],
+        "paragraph_shape_3": slide.placeholders[4],
+        "shapes": slide.shapes,
+    }
 
-        height = Inches(4)
-        width, image_path = get_img_width(image_path, image_position)
 
-        if image_position == IMG_BESIDE:
-            self.shapes.add_picture(image_path, left=left, top=top, width=width)
-        else:
-            self.shapes.add_picture(image_path, left=left, top=top, width=width, height=height)
-        return self
+def add_image_to_slide(slide_dict, image_path=None, image_position=None, left=None, top=None):
+    """Add an image to the slide."""
+    if image_path is None or image_path == "":
+        print(f"image_path={image_path}", file=sys.stderr)
+        return slide_dict
+    if not os.path.isfile(image_path):
+        print(f"File {image_path} does not found", file=sys.stderr)
+        return slide_dict
 
-    def save(self, path):
-        if self.presentation is not None:
-            self.presentation.save(path)
-            print(f"---------\nsave => {path}")
-        else:
-            exit("Presentation not saved")
+    height = Inches(4)
+    width, image_path = get_img_width(image_path, image_position)
+
+    if image_position == IMG_BESIDE:
+        slide_dict["shapes"].add_picture(image_path, left=left, top=top, width=width)
+    else:
+        slide_dict["shapes"].add_picture(image_path, left=left, top=top, width=width, height=height)
+    return slide_dict
+
+
+def save_presentation(pres, path):
+    """Save the presentation to the given path."""
+    if pres is not None:
+        pres.save(path)
+        print(f"---------\nsave => {path}")
+    else:
+        exit("Presentation not saved")
 
 
 def Presentation(path):
@@ -336,13 +293,13 @@ def load_slides_from_yaml(yaml_file_path):
 
 
 def add_slide_from_data(slide_data):
-    slide = Slide(presentation)
+    slide_dict = create_slide(presentation)
 
     title = slide_data.get("title", "")
     subtitle = slide_data.get("subtitle", "")
     subtitle_2 = slide_data.get("subtitle_2", "")
     slide_data.get("page", "")
-    paragraphs = slide_data.get("paragraphs", [])
+    paragraphs = slide_data.get("paragraphs_1", [])
     paragraphs_2 = slide_data.get("paragraphs_2", [])  # noqa: F841
     paragraphs_3 = slide_data.get("paragraphs_3", [])  # noqa: F841
     image = slide_data.get("image_path", "")
@@ -373,51 +330,48 @@ def add_slide_from_data(slide_data):
         IMG_TOP = Inches(4.3)
 
     if title:
-        (
-            slide.add_title(title)
-            .X(Inches(0.5))
-            .Y(Inches(0.5))
-            .width(Inches(15))
-            .height(Inches(1))
-            .upper()
-            .color(RED)
-            .bold()
-            .font_size(48)
-            .font_name("Arial")
-            .align_H(ALIGN_H_CENTER)
-            .align_V(ALIGN_V_TOP)
-            .shrink(SHRINK_SHAPE)
-        )
+        title_shape = slide_dict["title_shape"]
+        set_text(title_shape, title)
+        set_X(title_shape, Inches(0.5))
+        set_Y(title_shape, Inches(0.5))
+        set_width(title_shape, Inches(15))
+        set_height(title_shape, Inches(1))
+        set_upper(title_shape)
+        set_color(title_shape, RED)
+        set_bold(title_shape)
+        set_font_size(title_shape, 48)
+        set_font_name(title_shape, "Arial")
+        set_align_H(title_shape, ALIGN_H_CENTER)
+        set_align_V(title_shape, ALIGN_V_TOP)
+        set_shrink(title_shape, SHRINK_SHAPE)
 
     if subtitle:
-        (
-            slide.add_subtitle(subtitle)
-            .X(Inches(2))
-            .Y(Inches(1))
-            .width(Inches(14))
-            .height(Inches(1))
-            .bold()
-            .color(GREEN)
-            .font_size(36)
-            .font_name("Monotype Corsiva")
-            .align_H(ALIGN)
-            .align_V(ALIGN_V_TOP)
-            .shrink(SHRINK_TEXT)
-        )
+        subtitle_shape = slide_dict["subtitle_shape"]
+        set_text(subtitle_shape, subtitle)
+        set_X(subtitle_shape, Inches(2))
+        set_Y(subtitle_shape, Inches(1))
+        set_width(subtitle_shape, Inches(14))
+        set_height(subtitle_shape, Inches(1))
+        set_bold(subtitle_shape)
+        set_color(subtitle_shape, GREEN)
+        set_font_size(subtitle_shape, 36)
+        set_font_name(subtitle_shape, "Monotype Corsiva")
+        set_align_H(subtitle_shape, ALIGN)
+        set_align_V(subtitle_shape, ALIGN_V_TOP)
+        set_shrink(subtitle_shape, SHRINK_TEXT)
 
     if paragraphs:
-        (
-            slide.set_paragraph()
-            .width(par_width)
-            .height(Inches(6))
-            .X(Inches(2.5))
-            .Y(TEXT_START)
-            .font_size(PARAGAPH_FONT_SIZE)
-            .font_name("Arial")
-            .align_H(ALIGN)
-        )
+        paragraph_shape = slide_dict["paragraph_shape"]
+        set_width(paragraph_shape, par_width)
+        set_height(paragraph_shape, Inches(6))
+        set_X(paragraph_shape, Inches(2.5))
+        set_Y(paragraph_shape, TEXT_START)
+        set_font_size(paragraph_shape, PARAGAPH_FONT_SIZE)
+        set_font_name(paragraph_shape, "Arial")
+        set_align_H(paragraph_shape, ALIGN)
         for paragraph in paragraphs:
-            slide.add_paragraph(
+            add_paragraph_to_shape(
+                paragraph_shape,
                 text=paragraph,
                 color=BLACK,
                 font_size=PARAGAPH_FONT_SIZE,
@@ -425,9 +379,9 @@ def add_slide_from_data(slide_data):
             )
 
     if image:
-        slide.add_image(image_path=image, image_position=image_position, left=IMG_START, top=IMG_TOP)
+        add_image_to_slide(slide_dict, image_path=image, image_position=image_position, left=IMG_START, top=IMG_TOP)
 
-    return slide
+    return slide_dict
 
 
 def RtoL(shape):
@@ -469,8 +423,8 @@ PARAGAPH_FONT_SIZE = 26
 
 presentation = Presentation("t6.pptx")
 
-load_slides_from_json("ppt3.json")
-# load_slides_from_yaml("ppt1.yaml")
+# load_slides_from_json("ppt3.json")
+load_slides_from_yaml("ppt3.yaml")
 
 remove_first_slide(presentation)
 if ARABIC:
