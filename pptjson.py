@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import json
 import os
 import random
@@ -69,8 +70,8 @@ def get_image_dpi(image_path):
 
 
 def get_img_width(image_path, image_position):
-    if image_path is None or image_path == "":
-        print(f"image_path={image_path}", file=sys.stderr)
+    if not image_path:
+        # print(f"image_path={image_path}", file=sys.stderr)
         return Inches(0), image_path
     if not os.path.isfile(image_path):
         print(f"File {image_path} does not found", file=sys.stderr)
@@ -261,7 +262,6 @@ def save_presentation(pres, path):
     """Save the presentation to the given path."""
     if pres is not None:
         pres.save(path)
-        print(f"---------\nsave => {path}")
     else:
         exit("Presentation not saved")
 
@@ -296,12 +296,12 @@ def add_slide_from_data(slide_data):
     slide_dict = create_slide(presentation)
 
     title = slide_data.get("title", "")
-    subtitle = slide_data.get("subtitle", "")
+    subtitle_1 = slide_data.get("subtitle_1", "")
     subtitle_2 = slide_data.get("subtitle_2", "")
     slide_data.get("page", "")
-    paragraphs = slide_data.get("paragraphs_1", [])
-    paragraphs_2 = slide_data.get("paragraphs_2", [])  # noqa: F841
-    paragraphs_3 = slide_data.get("paragraphs_3", [])  # noqa: F841
+    paragraphs_1 = slide_data.get("paragraphs_1", [])
+    paragraphs_2 = slide_data.get("paragraphs_2", [])
+    paragraphs_3 = slide_data.get("paragraphs_3", [])
     image = slide_data.get("image_path", "")
     image_position = slide_data.get("image_position", IMG_BUTTOM)
 
@@ -345,9 +345,9 @@ def add_slide_from_data(slide_data):
         set_align_V(title_shape, ALIGN_V_TOP)
         set_shrink(title_shape, SHRINK_SHAPE)
 
-    if subtitle:
+    if subtitle_1:
         subtitle_shape = slide_dict["subtitle_shape"]
-        set_text(subtitle_shape, subtitle)
+        set_text(subtitle_shape, subtitle_1)
         set_X(subtitle_shape, Inches(2))
         set_Y(subtitle_shape, Inches(1))
         set_width(subtitle_shape, Inches(14))
@@ -360,7 +360,7 @@ def add_slide_from_data(slide_data):
         set_align_V(subtitle_shape, ALIGN_V_TOP)
         set_shrink(subtitle_shape, SHRINK_TEXT)
 
-    if paragraphs:
+    if paragraphs_1:
         paragraph_shape = slide_dict["paragraph_shape"]
         set_width(paragraph_shape, par_width)
         set_height(paragraph_shape, Inches(6))
@@ -369,7 +369,7 @@ def add_slide_from_data(slide_data):
         set_font_size(paragraph_shape, PARAGAPH_FONT_SIZE)
         set_font_name(paragraph_shape, "Arial")
         set_align_H(paragraph_shape, ALIGN)
-        for paragraph in paragraphs:
+        for paragraph in paragraphs_1:
             add_paragraph_to_shape(
                 paragraph_shape,
                 text=paragraph,
@@ -406,14 +406,38 @@ def del_empty_palaceholder(presentation):
                 placeholder.element.clear()
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Generate PowerPoint presentations from YAML/JSON files")
+    parser.add_argument("-f", "-i", "--input-file", required=True, help="Path to input YAML or JSON file")
+    parser.add_argument("-o", "--output_file", required=True, help="Path to output PPTX file")
+    parser.add_argument("-t", "--template", default="t6.pptx", help="Path to template PPTX file (default: t6.pptx)")
+    parser.add_argument("-ar", "--arabic", action="store_true", help="Enable Arabic mode (RTL text)")
+
+    args = parser.parse_args()
+
+    if not os.path.isfile(args.input_file):
+        raise FileNotFoundError(f"Input file not found: {args.input_file}")
+
+    if not args.input_file.endswith((".yaml", ".yml", ".json")):
+        raise ValueError(f"Input file must be a YAML or JSON file: {args.input_file}")
+
+    if not args.output_file.endswith((".docx")):
+        raise ValueError(f"Output file must be end a DOCX file: {args.output_file}")
+
+    if not os.path.isfile(args.template):
+        raise FileNotFoundError(f"Template file not found: {args.template}")
+
+    return args
+
+
 ARABIC = 0  # True/FALSE
 
 if ARABIC:
-    print("ARABIC")
+    # print("ARABIC")
     LANG = MSO_LANGUAGE_ID.ARABIC
     ALIGN = ALIGN_H_RIGHT
 else:
-    print("ENGLISH")
+    # print("ENGLISH")
     LANG = MSO_LANGUAGE_ID.ENGLISH_US
     LANG = MSO_LANGUAGE_ID.FRENCH
     ALIGN = ALIGN_H_LEFT
@@ -421,13 +445,36 @@ LEVEL = 0
 
 PARAGAPH_FONT_SIZE = 26
 
-presentation = Presentation("t6.pptx")
 
-# load_slides_from_json("ppt3.json")
-load_slides_from_yaml("ppt3.yaml")
+def main():
+    global ARABIC, LANG, ALIGN, presentation
 
-remove_first_slide(presentation)
-if ARABIC:
-    set_rtl(presentation)
-del_empty_palaceholder(presentation)
-presentation.save("new_slide.pptx")
+    args = parse_args()
+
+    ARABIC = args.arabic
+    if ARABIC:
+        # print("ARABIC")
+        LANG = MSO_LANGUAGE_ID.ARABIC
+        ALIGN = ALIGN_H_RIGHT
+    else:
+        # print("ENGLISH")
+        LANG = MSO_LANGUAGE_ID.ENGLISH_US
+        LANG = MSO_LANGUAGE_ID.FRENCH
+        ALIGN = ALIGN_H_LEFT
+
+    presentation = Presentation(args.template)
+
+    if args.input_file.endswith(".json"):
+        load_slides_from_json(args.input_file)
+    else:
+        load_slides_from_yaml(args.input_file)
+
+    remove_first_slide(presentation)
+    if ARABIC:
+        set_rtl(presentation)
+    del_empty_palaceholder(presentation)
+    save_presentation(presentation, args.output_file)
+
+
+if __name__ == "__main__":
+    main()
